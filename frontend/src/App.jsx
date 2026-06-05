@@ -4,13 +4,19 @@ import {
   ExternalLink,
   ImagePlus,
   Loader2,
+  SlidersHorizontal,
   Sparkles,
   Upload,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-const ratios = ["1:1", "3:4", "9:16"];
+const resolutionPresets = [
+  { value: "auto", label: "自动", detail: "按提示词" },
+  { value: "standard", label: "标准", detail: "1024" },
+  { value: "high", label: "高清", detail: "1536" },
+  { value: "ultra", label: "超清", detail: "2048" },
+];
 
 function getApiBaseUrl() {
   if (import.meta.env.VITE_API_BASE_URL) {
@@ -47,7 +53,7 @@ function formatDuration(ms) {
 export default function App() {
   const apiBaseUrl = useMemo(() => getApiBaseUrl(), []);
   const [requirement, setRequirement] = useState("");
-  const [ratio, setRatio] = useState("1:1");
+  const [resolutionPreset, setResolutionPreset] = useState("auto");
   const [files, setFiles] = useState([]);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -113,7 +119,7 @@ export default function App() {
 
     const formData = new FormData();
     formData.append("requirement", requirement.trim());
-    formData.append("ratio", ratio);
+    formData.append("resolution_preset", resolutionPreset);
     files.forEach(({ file }) => {
       formData.append("product_images", file);
     });
@@ -166,7 +172,7 @@ export default function App() {
               <textarea
                 value={requirement}
                 onChange={(event) => setRequirement(event.target.value)}
-                placeholder="例如：参考图1的版式，把后面4张产品图合成到同一张电商展示图里，保持产品真实外观，画面干净高级。"
+                placeholder=""
                 rows={7}
               />
             </label>
@@ -202,16 +208,22 @@ export default function App() {
             </div>
 
             <div className="field">
-              <span>图片比例</span>
-              <div className="ratio-group">
-                {ratios.map((item) => (
+              <span>画质分辨率</span>
+              <div className="resolution-group">
+                {resolutionPresets.map((item) => (
                   <button
-                    key={item}
+                    key={item.value}
                     type="button"
-                    className={ratio === item ? "ratio active" : "ratio"}
-                    onClick={() => setRatio(item)}
+                    className={
+                      resolutionPreset === item.value
+                        ? "resolution active"
+                        : "resolution"
+                    }
+                    onClick={() => setResolutionPreset(item.value)}
                   >
-                    {item}
+                    <SlidersHorizontal size={16} />
+                    <strong>{item.label}</strong>
+                    <small>{item.detail}</small>
                   </button>
                 ))}
               </div>
@@ -282,7 +294,7 @@ export default function App() {
               <h2>最终 Prompt</h2>
               {result?.size && (
                 <span>
-                  {result.ratio} · {result.size}
+                  {result.resolution_label || "自动"} · {result.size}
                   {typeof result.reference_count === "number" &&
                     ` · ${result.reference_count} 张参考图`}
                 </span>

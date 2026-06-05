@@ -208,14 +208,18 @@ textarea:focus {
   cursor: pointer;
 }
 
-.ratio-group {
+.resolution-group {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
-.ratio {
-  min-height: 42px;
+.resolution {
+  display: grid;
+  min-height: 58px;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
   border: 1px solid #c8d2df;
   border-radius: 8px;
   color: #354150;
@@ -223,10 +227,23 @@ textarea:focus {
   cursor: pointer;
 }
 
-.ratio.active {
+.resolution strong {
+  font-size: 14px;
+}
+
+.resolution small {
+  color: #687583;
+  font-size: 11px;
+}
+
+.resolution.active {
   border-color: #176b87;
   color: #ffffff;
   background: #176b87;
+}
+
+.resolution.active small {
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .generate-button {
@@ -415,6 +432,10 @@ pre {
 
   .workspace {
     grid-template-columns: 1fr;
+  }
+
+  .resolution-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .result-image-frame {
